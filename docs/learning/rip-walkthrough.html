@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrnRip：从像素到 PRN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#183247;font:16px/1.8 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:30px 22px}h1{font-size:36px;line-height:1.3}h2{margin-top:0}a{color:#076b85}section{background:white;border:1px solid #d8e3ed;border-radius:14px;padding:24px;margin:22px 0}.lead{background:#153f4a;color:white}.lead a{color:#bceef2}.flow{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.step{padding:10px 14px;background:#e4f5ed;border:1px solid #abd8c4;border-radius:7px}.pending{background:#fff2d6;border-color:#dfc384}.arrow{font-weight:bold;color:#54717d}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #dce5eb}code,pre{font-family:ui-monospace,monospace}pre{white-space:pre-wrap;padding:16px;background:#edf3f7;border-radius:8px}.note{border-left:4px solid #cd912b;padding:12px;background:#fff8e6}.columns{display:grid;grid-template-columns:1fr 1fr;gap:22px}input{width:100%}.swatches{display:flex;gap:12px}.swatch{flex:1;padding:25px 8px;text-align:center;border:1px solid #8599aa;border-radius:8px}small{color:#536d7a}@media(max-width:720px){.columns{grid-template-columns:1fr}h1{font-size:28px}section{padding:18px}table{font-size:14px}}
+</style></head><body><main>
+<nav><a href="index.html">学习首页</a> · <a href="../rip-architecture.md">工程架构</a> · <a href="../../README.md">构建操作</a></nav>
+<section class="lead"><h1>从图像数值，到喷墨请求</h1><p>2026-12-11 阶段复盘 · 绿色为已完成的软件能力，黄色为后续工作。所有示意独立于本地照片、ICC和商业素材。</p><p>先问每个数“属于哪个颜色空间、代表请求还是设备码”，再问它放在哪块内存里。</p></section>
+<section><h2>两条实际流程</h2><h3>灰度</h3><div class="flow">
+<span class="step">gray8解码</span><span class="arrow">→</span><span class="step">毫米/DPI与重采样</span><span class="arrow">→</span><span class="step">极性/连续请求/曲线</span><span class="arrow">→</span><span class="step">legacy或有序加网</span><span class="arrow">→</span><span class="step">单路1/2bpp PRN</span>
+</div><p>legacy分支重采样后回到8位，保留旧整数基线；曲线属于ordered8x8分支。灰度路径不执行ICC变换。</p>
+<h3>彩色</h3><div class="flow"><span class="step">RGB/RGBA解码</span><span class="arrow">→</span><span class="step">支持的Alpha合成白底</span><span class="arrow">→</span><span class="step">源ICC + CMYK输出ICC</span><span class="arrow">→</span><span class="step">连续CMYK</span><span class="arrow">→</span><span class="step">毫米/DPI重采样</span><span class="arrow">→</span><span class="step">逐墨曲线/加网</span><span class="arrow">→</span><span class="step">墨序/四路2bpp PRN</span></div>
+<p>两条链最终都输出设备码与文件。彩色额外需要解释源颜色、变换为连续墨路，并保持逻辑墨色与文件槽位的区别。</p><div class="flow"><span class="step">软件文件/Reader预览</span><span class="arrow">→</span><span class="step pending">驱动/板卡/喷头</span><span class="arrow">→</span><span class="step pending">布面/后处理/测量</span></div></section>
+<section><h2>ICC 的三种角色</h2><table><tr><th>位置</th><th>问题</th><th>当前项目</th></tr><tr><td>源ICC</td><td>图像RGB数值代表什么颜色？</td><td>显式覆盖优先，其次内嵌；缺失需明确同意sRGB回退</td></tr><tr><td>显示器ICC</td><td>屏幕应接收什么RGB才能显示该颜色？</td><td>尚未实现显示器变换/软打样；GUI原图是解码RGB示意</td></tr><tr><td>打印机输出ICC</td><td>目标打印条件下，颜色对应什么设备坐标？</td><td>LittleCMS实际计算，当前只接受CMYK输出profile</td></tr></table><p class="note">嵌入/指定ICC不等于转换像素。导出图像时，ICC必须匹配像素实际编码；显示器ICC不应因此写入设计图。打印机ICC也不等于完整曲线、墨量、网屏和CPS方案。</p></section>
+<section><h2>从张量到设备码</h2><pre>X ∈ {0,…,255}^(H×W×3)       解码RGB（HWC）
+U = T_ICC(X)                  连续墨路 U ∈ [0,1]^(4×H×W)
+U′c = Ay · Uc · Axᵀ           每墨色的重采样：x后y
+Vc = fc(U′c)                  逐墨色曲线
+Qc = H(Vc; 档位, 全局x,y)     有序加网得到raw码
+Qfile = P · Qlogical          仅置换通道，不重新分色
+D = Pack(Qfile, bpp, stride)  行→槽位→打包字节</pre><p>数学中的采样矩阵帮助理解加权平均，实现不构造巨型矩阵。ICC、曲线和加网一般非线性，不能把整条RIP当作一次矩阵乘法。</p><p>RGBA的A是覆盖率，和黑墨K无关。当前在源编码数值上做白底合成：c′ = round((c·a + 255·(255−a))/255)，再进入原有三通道RGB链。它不强制绕过ICC把透明位置的墨量清零。</p></section>
+<section><h2>一个位置如何选择档位？</h2><p>设相邻有效响应是l₀和l₁，请求v处于两者之间。上档比例 p=(v−l₀)/(l₁−l₀)，阈值τ=(B[y mod 8,x mod 8]+0.5)/64。当p&gt;τ选上档，否则选下档；端点固定命中对应档位。</p><p>因此，一个位置只输出一个码；在一个网屏单元内，许多位置的平均响应接近连续请求。有效raw码可以稀疏或逆序，bpp只规定容量，不规定物理滴量。</p><a href="ordered8x8-explained.html">继续操作完整ordered8x8动画 →</a></section>
+<section><h2>同一个raw码，为什么可以有两种预览？</h2><p>以下仅演示默认2bpp、raw0..3的显示方式。调整raw码：</p><label for="raw">设备码 <output id="value">0</output></label><input id="raw" type="range" min="0" max="3" value="0" step="1"><div class="swatches"><div class="swatch" id="gray">原始码灰度</div><div class="swatch" id="cyan">C白底墨色</div></div><pre>t = raw / (2^bpp−1)
+灰度RGB = (255t,255t,255t)
+白底墨色RGB = (1−t)·(255,255,255) + t·墨色RGB</pre><p class="note">白底墨色更容易讲解“何处有喷墨请求”；灰度便于看设备码大小。两者都是显示映射，不是实际滴量或布面颜色预测。GUI切换不修改PRN。</p></section>
+<section><h2>代码阅读地图</h2><table><tr><th>想理解什么</th><th>从哪里开始</th></tr><tr><td>菜单/GUI启动</td><td>app/main.cpp → app/gui/GuiEntry.cpp</td></tr><tr><td>读图、RGBA和ICC元数据</td><td>ImageReader → 各格式Reader → AlphaComposite</td></tr><tr><td>两份ICC怎样参与计算</td><td>ColorSeparator → SourceProfile / ColorControlAdapter → libs/colorcontrol</td></tr><tr><td>物理大小与采样</td><td>resolveDeviceSize → Resample / InkResample</td></tr><tr><td>连续阶调、曲线、选码</td><td>GrayTone / ToneCurve → OrderedGray2 / CmykRaster</td></tr><tr><td>模式、档位和墨序</td><td>RasterMode / DeviceLevels → PreparedCmykMode</td></tr><tr><td>条带、打包与发布</td><td>writePrn / writeCmykPrn → PublishPrn → 相邻prn_core</td></tr><tr><td>怎样证明结果正确</td><td>tests内独立手算/脚本预期 → Reader读回 → GUI真实CLI验收</td></tr></table></section>
+<section><h2>下一步与交付边界</h2><p>软件链已能演示。近期先稳定依赖和可共享测试素材；有设备后再确认文件/墨序/滴量/尺寸，随后做校准。完整多墨、生产网屏、更多bpp与CUDA均属于后续。</p><p>CPU已有后段条带/SIMD/独立行并行；解码、ICC、几何和CLI交付仍可整图驻留。CUDA尚无执行后端，但保持批量、全局坐标和所有权边界，不在公共头暴露CUDA类型。</p><p><a href="../validation.md">验收范围</a> · <a href="../../resource/README.md">源码仓库之外的资源</a> · <a href="../textile-inkjet-rip-model.md">完整数学模型</a></p></section>
+</main><script>
+const raw=document.getElementById('raw');
+function update(){const v=Number(raw.value),g=v*85;document.getElementById('value').textContent=v;
+const gray=document.getElementById('gray'),cyan=document.getElementById('cyan');gray.style.backgroundColor=`rgb(${g},${g},${g})`;gray.style.color=g<128?'white':'black';cyan.style.backgroundColor=`rgb(${255-g},255,255)`;}
+raw.addEventListener('input',update);update();
+</script></body></html>

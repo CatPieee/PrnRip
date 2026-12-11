@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "id": "generic-cmyk2",
+  "revision": 1,
+  "raster_mode": "../modes/cmyk2-reference.json",
+  "output_icc": "../icc/cmyk.icc"
+}

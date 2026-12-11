@@ -1,0 +1,32 @@
+{
+  "recorded_date": "2026-12-11",
+  "source": "../PrnAnalysis",
+  "remote": "https://github.com/CatPieee/PrnAnalysis.git",
+  "head": "4bdeb268280209b2b52c3e912eabdd228ea5bc7b",
+  "working_tree_dirty": true,
+  "warning": "The required BYHX and Writer changes are not fully committed upstream. HEAD alone is not a reproducible dependency. Do not treat these hashes as a complete source snapshot. PrnAnalysis vendoring remains deferred.",
+  "observed_format_files_sha256": {
+    "CMakeLists.txt": "717a05e446e8a7d03869044a3380d50f4b0699512994e853874b52d4d78be1bc",
+    "include/prn_core/PrnBpp.h": "ec3e84100f06a624defb2ff326fa9566b83b15fcf16cd96f33d20de610d11a2f",
+    "include/prn_core/PrnCoordinateMap.h": "59df9ef748278582b428e33d509e08613b953b5e8530bd107026ddc1965010b9",
+    "include/prn_core/PrnDiagnostics.h": "986ac694b6b8df41563266f6609144e33cc24aec61bd45e22f3b7e9f01bfb2f9",
+    "include/prn_core/PrnDisplay.h": "98094a169a8510cc572b51de02830bc4629ab1fcd20b431c4ce12edef37ac0d4",
+    "include/prn_core/PrnHeader.h": "8e2317df2d7d9ca10fca7f3632a3cf135fa440e8b6809cf99eb6a6ff4f55dc8d",
+    "include/prn_core/PrnPadding.h": "700d57725add4b57db2a176c91561e229b685113d8f098a06813decf998b3a95",
+    "include/prn_core/PrnReader.h": "65785a9511103bc2c9387bf44052f09eefcfc6801742ef036d6011f9bc6f6e1f",
+    "include/prn_core/PrnStatus.h": "5e5d22ac403d2f8be2bd2579708ae08c0d277846dc13278b132d73001412deb3",
+    "include/prn_core/PrnWarp.h": "7111c84209ca794e2af69100d192f22261a3c0d556c6cfc20a216c31f47763da",
+    "include/prn_core/PrnWriter.h": "2590675de2e19081f714458cd267002969d77abf423e1f4cdb48363f3f4fd82a",
+    "src/prn_core/PrnBpp.cpp": "0ff165872a0f802b066da09bce456d77671d2147985af17ea7a478617a2591ca",
+    "src/prn_core/PrnCoordinateMap.cpp": "c0a49b8fdf2ea5f10d591c08a881ffe74f9bdaf77e783eb9f83a66acbe9fee6e",
+    "src/prn_core/PrnDiagnostics.cpp": "28d606123fcd8c57f1bdbfa473e022c5c81c52eb0351a1fc905c6e1b1c685c78",
+    "src/prn_core/PrnDisplay.cpp": "638a4b6bf1d6d1219caceb4c8c99dfec6673c4beba50ca5c926a4c349b08afdb",
+    "src/prn_core/PrnFileHeader.cpp": "1b6410351c0f7f6c10ae8aac5787da0db42d9085f2c9b1ea6e85e81a8f7138f1",
+    "src/prn_core/PrnHeader.cpp": "4741a55bafd520aa76bb09aa614bd4df01c698a4256558c485a4a4c936277145",
+    "src/prn_core/PrnPadding.cpp": "7daa50ac523e3bbf787b688999dfff586fcd3ecfdc0203cb568499f43861d150",
+    "src/prn_core/PrnReader.cpp": "e90a8196d2ab264a65a818dd0c9ce95ec16ff427964f08f7608623222c270837",
+    "src/prn_core/PrnStatus.cpp": "9d0ac6bafb7c90f739fc57a5a8de7b5ff768ed72e5bcd7bd444010f7b3655a12",
+    "src/prn_core/PrnWarp.cpp": "3221dcf4510f05c4f6a8ef047a39161eb2584eff0a7923981bc1c8167f6f4bf8",
+    "src/prn_core/PrnWriter.cpp": "88b5955079c9ce7436cf9f877486e0e1ee5e591bf505e8c6c830f7e8ca3396d2"
+  }
+}

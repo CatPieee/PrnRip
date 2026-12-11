@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "cmyk2-reference",
+  "revision": 1,
+  "bits_per_sample": 2,
+  "inks": [
+    {
+      "id": "C",
+      "levels": [
+        {
+          "code": 0,
+          "response": 0.0
+        },
+        {
+          "code": 1,
+          "response": 0.3333333333333333
+        },
+        {
+          "code": 2,
+          "response": 0.6666666666666666
+        },
+        {
+          "code": 3,
+          "response": 1.0
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "levels": [
+        {
+          "code": 0,
+          "response": 0.0
+        },
+        {
+          "code": 1,
+          "response": 0.3333333333333333
+        },
+        {
+          "code": 2,
+          "response": 0.6666666666666666
+        },
+        {
+          "code": 3,
+          "response": 1.0
+        }
+      ]
+    },
+    {
+      "id": "Y",
+      "levels": [
+        {
+          "code": 0,
+          "response": 0.0
+        },
+        {
+          "code": 1,
+          "response": 0.3333333333333333
+        },
+        {
+          "code": 2,
+          "response": 0.6666666666666666
+        },
+        {
+          "code": 3,
+          "response": 1.0
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "levels": [
+        {
+          "code": 0,
+          "response": 0.0
+        },
+        {
+          "code": 1,
+          "response": 0.3333333333333333
+        },
+        {
+          "code": 2,
+          "response": 0.6666666666666666
+        },
+        {
+          "code": 3,
+          "response": 1.0
+        }
+      ]
+    }
+  ],
+  "output_channels": [
+    {
+      "slot": 0,
+      "ink_id": "C"
+    },
+    {
+      "slot": 1,
+      "ink_id": "M"
+    },
+    {
+      "slot": 2,
+      "ink_id": "Y"
+    },
+    {
+      "slot": 3,
+      "ink_id": "K"
+    }
+  ]
+}

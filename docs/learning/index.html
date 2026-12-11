@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrnRip 学习与演示</title>
+<style>
+:root{color-scheme:light;--ink:#183247;--muted:#566d7f;--line:#dce6ee;--accent:#127b80}
+*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font:16px/1.8 system-ui,-apple-system,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 24px 60px}a{color:#116f87;text-decoration-thickness:1px;text-underline-offset:3px}
+.hero{background:#133b48;color:#f4fbfd;border-radius:18px;padding:34px;margin:20px 0 26px}.hero p{color:#cce1e6;max-width:850px}
+.eyebrow{font-size:13px;letter-spacing:.12em;color:#a9dedd}h1{font-size:clamp(28px,4vw,42px);line-height:1.3;margin:12px 0 18px}h2{font-size:23px;line-height:1.5;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card,section{background:white;border:1px solid var(--line);border-radius:14px;padding:24px}
+.card{display:flex;flex-direction:column}.number{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700}.card h2{margin:8px 0}
+.card p{color:var(--muted);margin:5px 0 14px}.action{margin-top:auto;padding-top:8px;font-weight:650}section{margin-top:24px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0}.step{padding:9px 13px;background:#e9f3f5;border-radius:8px;font-size:14px}.arrow{color:#7a909d}
+.formula{background:#f0f5f8;padding:15px;border-radius:8px;font:16px/1.9 ui-monospace,monospace;overflow:auto;white-space:pre}
+.note{border-left:4px solid #d39a31;padding:12px 16px;background:#fff8e9}.small{font-size:14px;color:var(--muted)}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+@media(max-width:700px){main{padding:18px 14px 40px}.grid{grid-template-columns:1fr}.hero{padding:24px}section,.card{padding:20px}}
+</style>
+</head>
+<body><main>
+<nav><a href="../README.md">工程文档</a> · <a href="../rip-architecture.md">流程与架构</a> · <a href="../validation.md">验收记录</a></nav>
+<header class="hero">
+<div class="eyebrow">PRNRIP / 学习与演示</div>
+<h1>从连续阶调，到喷墨数据</h1>
+<p>用交互动画理解一个设备点如何选码，再观察曲线、空间网屏和多路墨色怎样改变 PRN。
+教学页面可离线浏览。商业样本报告仅留本机，不随源码上传。先读新的总览，再看有序加网动画。</p>
+<div class="small" style="color:#bdd8df">归档于 2026-12-10 · 可离线浏览 · 每份页面都能单独打开</div>
+</header>
+
+<section><h2>先读总览：从像素到PRN</h2><p>灰度与彩色两条流程、ICC角色、张量与算子、两种码图预览和源码阅读地图。</p><a href="rip-walkthrough.html">打开阶段复盘教学 →</a></section>
+<div class="grid">
+<article class="card">
+<div class="number">01 / 原理动画</div><h2>ordered8x8 如何选码？</h2>
+<p>从一个连续请求开始，观察 Bayer 阈值、相邻档位和 8×8 单元内的码分布。配有关键公式和向量模型。</p>
+<p><strong>适合演示：</strong>同样的灰度，为什么不同位置会输出不同码？</p>
+<a class="action" href="ordered8x8-explained.html">打开交互动画 →</a>
+</article>
+<article class="card">
+<div class="number">02 / 阶调样例</div><h2>legacy、曲线与有序加网</h2>
+<p>对照灰阶渐变、真实码图、放大网点和区域平均值，理解 out/tone 样例背后的不同处理阶段。</p>
+<p><strong>适合演示：</strong>直接量化、有序加网和灰阶曲线分别改变了什么？</p>
+<a class="action" href="tone-samples-explained.html">打开样例图解 →</a>
+</article>
+<article class="card">
+<div class="number">03 / 商业样本</div><h2>读懂一份八墨 PRN</h2>
+<p>从 neoStampa 的三份作业观察头部、尺寸、重复输出、八路墨色、灰阶及网点。包含诊断图和精确码频数。</p>
+<p><strong>适合演示：</strong>两张 512×512 图片，为什么输出网格不同？</p>
+<p class="small">本机商业素材报告，未随源码上传；结论见<a href="../validation.md">设备对照</a>。</p>
+</article>
+<article class="card">
+<div class="number">04 / 交互对照</div><h2>PrnRip 与 neoStampa 的设备码</h2>
+<p>在同样的 307×256 设备网格上，切换墨路、同步放大，逐点读取 raw 码；观察四墨与八墨的分配和纹理差异。</p>
+<p><strong>适合演示：</strong>哪些差异能观察，哪些还不能当作颜色误差？</p>
+<p class="small">本机商业素材报告，未随源码上传；结论见<a href="../validation.md">设备对照</a>。</p>
+</article>
+</div>
+
+<section><h2>把四份演示放回整条流程</h2>
+<div class="flow" aria-label="当前彩色参考流程">
+<span class="step">RGB + 源 ICC</span><span class="arrow">→</span><span class="step">目标 ICC / 连续 CMYK</span><span class="arrow">→</span>
+<span class="step">毫米 / DPI 重采样</span><span class="arrow">→</span><span class="step">逐墨色曲线</span><span class="arrow">→</span>
+<span class="step">有效档位 / 加网</span><span class="arrow">→</span><span class="step">输出槽位排列</span><span class="arrow">→</span><span class="step">PRN 打包</span>
+</div>
+<p>几何可表示为每路矩阵的加权平均；曲线和加网通常是非线性的；墨序映射只是置换。把它们分开，才能解释输出差异来自哪个阶段。</p>
+<div class="formula">U′c = Ay · Uc · Axᵀ
+vc  = fc(U′c)
+qc  = H(vc; 有效档位, 空间阈值)
+q文件 = P · q逻辑</div>
+<p class="small">U 是 ICC 后的连续墨路请求；A 是重采样权重，f 是逐墨色曲线，H 是离散选码，P 是输出通道置换。
+当前彩色实现选择在连续 CMYK 请求域重采样；这不等同于在线性光 RGB 中平均。</p>
+</section>
+
+<section><h2>阅读时保留三个区分</h2>
+<table><tr><th>区分</th><th>含义</th></tr>
+<tr><td>源位深与输出 bpp</td><td>RGB8 的每分量 0..255，不等于喷墨文件的每通道 2bpp；后者只能存 raw 0..3。</td></tr>
+<tr><td>逻辑墨色与文件槽位</td><td>C 始终表示同一逻辑墨色；输出 CMYK→KCMY 只改变存放位置。PRN 槽位也不是未经验证的板卡/喷头编号。</td></tr>
+<tr><td>码图与布面颜色</td><td>码图说明何处用了哪个码；实际滴量、墨水、织物和后处理还决定最终显色。</td></tr></table>
+<p class="note">四墨和八墨样本的分色、曲线与网屏条件尚未完全对齐。预览适合学习与定位现象，不提供商业 RIP 质量排名或布面色差结论。</p>
+</section>
+<section><h2>学习资料与工程记录分别保存</h2>
+<p>这组页面是稳定的离线学习快照。最新实现状态以<a href="../rip-architecture.md">架构文档</a>为准，测试与具体限制见<a href="../validation.md">验收记录</a>。
+商业归档来源与校验值仅留本机；头文件的分组和调用入口见<a href="../../include/README.md">公开接口导航</a>。</p>
+</section>
+</main></body></html>
